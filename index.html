@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Behavioral Data Collection Study</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #45a049);
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        .task-header {
+            margin-bottom: 30px;
+        }
+
+        .task-title {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .task-subtitle {
+            font-size: 16px;
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .task-content {
+            margin: 30px 0;
+        }
+
+        /* Typing Task Styles */
+        .reference-text {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            font-size: 16px;
+            line-height: 1.6;
+            text-align: left;
+        }
+
+        .typing-input {
+            width: 100%;
+            min-height: 120px;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            line-height: 1.6;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .typing-feedback {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .error-highlight {
+            background-color: #ffebee;
+            color: #d32f2f;
+        }
+
+        /* Reaction Task Styles */
+        .reaction-area {
+            height: 300px;
+            border: 3px dashed #ddd;
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 30px 0;
+            background: #fafafa;
+            position: relative;
+        }
+
+        .reaction-button {
+            width: 120px;
+            height: 120px;
+            border: none;
+            border-radius: 50%;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: #ff5722;
+            color: white;
+        }
+
+        .reaction-button.ready {
+            background: #4CAF50;
+            transform: scale(1.1);
+            box-shadow: 0 4px 20px rgba(76, 175, 80, 0.4);
+        }
+
+        .reaction-message {
+            font-size: 24px;
+            color: #666;
+        }
+
+        /* Click Precision Task Styles */
+        .targets-area {
+            height: 400px;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            position: relative;
+            margin: 30px 0;
+            background: #fafafa;
+        }
+
+        .target {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #2196F3;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 10px rgba(33, 150, 243, 0.3);
+        }
+
+        .target:hover {
+            transform: scale(1.1);
+        }
+
+        .target.clicked {
+            background: #4CAF50;
+            transform: scale(0.9);
+        }
+
+        /* Mouse Movement Task Styles */
+        .mouse-area {
+            height: 350px;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            margin: 30px 0;
+            background: #fafafa;
+            position: relative;
+            cursor: crosshair;
+        }
+
+        .mouse-controls {
+            margin: 20px 0;
+        }
+
+        /* Button Styles */
+        .btn {
+            background: #2196F3;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin: 10px;
+        }
+
+        .btn:hover {
+            background: #1976D2;
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-success {
+            background: #4CAF50;
+        }
+
+        .btn-success:hover {
+            background: #45a049;
+        }
+
+        .btn-danger {
+            background: #f44336;
+        }
+
+        .btn-danger:hover {
+            background: #d32f2f;
+        }
+
+        /* Completion Styles */
+        .completion-message {
+            font-size: 24px;
+            color: #4CAF50;
+            margin-bottom: 20px;
+        }
+
+        .download-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .timer {
+            font-size: 18px;
+            color: #666;
+            margin: 10px 0;
+        }
+
+        .instruction {
+            font-size: 16px;
+            color: #555;
+            margin: 15px 0;
+            padding: 15px;
+            background: #e3f2fd;
+            border-radius: 6px;
+            border-left: 4px solid #2196F3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Progress Bar -->
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+
+        <!-- Welcome Screen -->
+        <div id="welcome" class="task-screen">
+            <div class="task-header">
+                <h1 class="task-title">Behavioral Data Collection Study</h1>
+                <p class="task-subtitle">Welcome! You'll complete 4 short tasks that will help us understand human-computer interaction patterns.</p>
+            </div>
+            <div class="instruction">
+                This study will take approximately 5-7 minutes. Please ensure you're in a quiet environment and can complete all tasks without interruption.
+            </div>
+            <button class="btn btn-success" onclick="startStudy()">Begin Study</button>
+        </div>
+
+        <!-- Task 1: Typing Task -->
+        <div id="task1" class="task-screen hidden">
+            <div class="task-header">
+                <h2 class="task-title">Task 1 of 4: Typing Task</h2>
+                <p class="task-subtitle">Please type the following text exactly as shown:</p>
+            </div>
+            <div class="reference-text" id="referenceText">
+                The quick brown fox jumps over the lazy dog. This sentence contains every letter of the alphabet and is commonly used for typing practice and font testing.
+            </div>
+            <textarea id="typingInput" class="typing-input" placeholder="Type the text above here..."></textarea>
+            <div class="typing-feedback" id="typingFeedback"></div>
+            <button class="btn" id="nextTask1" onclick="nextTask()" disabled>Next Task</button>
+        </div>
+
+        <!-- Task 2: Reaction Task -->
+        <div id="task2" class="task-screen hidden">
+            <div class="task-header">
+                <h2 class="task-title">Task 2 of 4: Reaction Time</h2>
+                <p class="task-subtitle">Click the button as quickly as possible when it turns green:</p>
+            </div>
+            <div class="instruction">
+                Wait for the button to appear and turn green, then click it as fast as you can!
+            </div>
+            <div class="reaction-area" id="reactionArea">
+                <div class="reaction-message" id="reactionMessage">Click "Start" to begin</div>
+            </div>
+            <button class="btn" id="startReaction" onclick="startReactionTask()">Start Reaction Test</button>
+            <button class="btn hidden" id="nextTask2" onclick="nextTask()">Next Task</button>
+        </div>
+
+        <!-- Task 3: Click Precision Task -->
+        <div id="task3" class="task-screen hidden">
+            <div class="task-header">
+                <h2 class="task-title">Task 3 of 4: Click Precision</h2>
+                <p class="task-subtitle">Click the numbered targets in order (1, 2, 3):</p>
+            </div>
+            <div class="instruction">
+                Three targets will appear. Click them in numerical order as quickly and accurately as possible.
+            </div>
+            <div class="targets-area" id="targetsArea"></div>
+            <button class="btn" id="startTargets" onclick="startTargetsTask()">Start Click Test</button>
+            <button class="btn hidden" id="nextTask3" onclick="nextTask()">Next Task</button>
+        </div>
+
+        <!-- Task 4: Mouse Movement Task -->
+        <div id="task4" class="task-screen hidden">
+            <div class="task-header">
+                <h2 class="task-title">Task 4 of 4: Mouse Movement</h2>
+                <p class="task-subtitle">Move your mouse freely within the box for 20 seconds:</p>
+            </div>
+            <div class="instruction">
+                Click "Start Recording" and then move your mouse around naturally within the bordered area.
+            </div>
+            <div class="mouse-area" id="mouseArea"></div>
+            <div class="mouse-controls">
+                <button class="btn" id="startMouse" onclick="startMouseTask()">Start Recording</button>
+                <div class="timer hidden" id="mouseTimer">Time remaining: 20s</div>
+            </div>
+            <button class="btn hidden" id="nextTask4" onclick="nextTask()">Complete Study</button>
+        </div>
+
+        <!-- Completion Screen -->
+        <div id="completion" class="task-screen hidden">
+            <div class="completion-message">🎉 Study Completed!</div>
+            <p>Thank you for participating in our behavioral data collection study. Your data has been recorded and is ready for download.</p>
+            <div class="download-section">
+                <h3>Download Your Data</h3>
+                <p>Click the button below to download your behavioral data as a CSV file:</p>
+                <button class="btn btn-success" onclick="downloadData()">📥 Download CSV Data</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let sessionId = generateUUID();
+        let sessionStartTime = Date.now();
+        let currentTask = 0;
+        let allData = [];
+        let currentTaskStartTime = 0;
+
+        // Task-specific variables
+        let reactionStartTime = 0;
+        let reactionTimeout = null;
+        let targetClickCount = 0;
+        let mouseRecording = false;
+        let mouseTimer = null;
+
+        const referenceText = "The quick brown fox jumps over the lazy dog. This sentence contains every letter of the alphabet and is commonly used for typing practice and font testing.";
+
+        // Utility functions
+        function generateUUID() {
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                const r = Math.random() * 16 | 0;
+                const v = c == 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        }
+
+        function logEvent(eventType, taskId, data = {}) {
+            const eventData = {
+                sessionId: sessionId,
+                timestamp: Date.now(),
+                eventType: eventType,
+                taskId: taskId,
+                taskTime: Date.now() - currentTaskStartTime,
+                ...data
+            };
+            allData.push(eventData);
+        }
+
+        function updateProgress() {
+            const progress = (currentTask / 4) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        // Study flow functions
+        function startStudy() {
+            document.getElementById('welcome').classList.add('hidden');
+            currentTask = 1;
+            updateProgress();
+            startTask1();
+        }
+
+        function nextTask() {
+            document.getElementById(`task${currentTask}`).classList.add('hidden');
+            currentTask++;
+            updateProgress();
+            
+            if (currentTask <= 4) {
+                window[`startTask${currentTask}`]();
+            } else {
+                showCompletion();
+            }
+        }
+
+        function showCompletion() {
+            document.getElementById('completion').classList.remove('hidden');
+            logEvent('session_complete', 'completion', {
+                sessionEndTime: Date.now(),
+                totalDuration: Date.now() - sessionStartTime,
+                tasksCompleted: 4
+            });
+        }
+
+        // Task 1: Typing Task
+        function startTask1() {
+            document.getElementById('task1').classList.remove('hidden');
+            currentTaskStartTime = Date.now();
+            logEvent('task_start', 'task1');
+
+            const typingInput = document.getElementById('typingInput');
+            const typingFeedback = document.getElementById('typingFeedback');
+
+            // Keyboard event listeners
+            typingInput.addEventListener('keydown', (e) => {
+                logEvent('keydown', 'task1', {
+                    key: e.key,
+                    keyCode: e.keyCode,
+                    ctrlKey: e.ctrlKey,
+                    shiftKey: e.shiftKey,
+                    altKey: e.altKey
+                });
+            });
+
+            typingInput.addEventListener('keyup', (e) => {
+                logEvent('keyup', 'task1', {
+                    key: e.key,
+                    keyCode: e.keyCode
+                });
+                checkTypingProgress();
+            });
+
+            typingInput.focus();
+        }
+
+        function checkTypingProgress() {
+            const input = document.getElementById('typingInput').value;
+            const feedback = document.getElementById('typingFeedback');
+            const nextButton = document.getElementById('nextTask1');
+            
+            const errors = countTypingErrors(input, referenceText);
+            const progress = (input.length / referenceText.length * 100).toFixed(1);
+            
+            feedback.innerHTML = `Progress: ${progress}% | Errors: ${errors} | Characters: ${input.length}/${referenceText.length}`;
+            
+            if (input.length >= referenceText.length * 0.9) {
+                nextButton.disabled = false;
+                logEvent('task_completion_threshold', 'task1', {
+                    inputLength: input.length,
+                    referenceLength: referenceText.length,
+                    errors: errors,
+                    accuracy: ((referenceText.length - errors) / referenceText.length * 100).toFixed(2)
+                });
+            }
+        }
+
+        function countTypingErrors(input, reference) {
+            let errors = 0;
+            const maxLength = Math.max(input.length, reference.length);
+            
+            for (let i = 0; i < maxLength; i++) {
+                if (input[i] !== reference[i]) {
+                    errors++;
+                }
+            }
+            
+            return errors;
+        }
+
+        // Task 2: Reaction Task
+        function startTask2() {
+            document.getElementById('task2').classList.remove('hidden');
+            currentTaskStartTime = Date.now();
+            logEvent('task_start', 'task2');
+        }
+
+        function startReactionTask() {
+            const reactionArea = document.getElementById('reactionArea');
+            const reactionMessage = document.getElementById('reactionMessage');
+            const startButton = document.getElementById('startReaction');
+            
+            startButton.classList.add('hidden');
+            reactionMessage.textContent = 'Wait for it...';
+            
+            const delay = Math.random() * 4000 + 1000; // 1-5 seconds
+            
+            setTimeout(() => {
+                const button = document.createElement('button');
+                button.className = 'reaction-button ready';
+                button.textContent = 'CLICK!';
+                button.onclick = handleReactionClick;
+                
+                reactionArea.innerHTML = '';
+                reactionArea.appendChild(button);
+                
+                reactionStartTime = Date.now();
+                
+                // Set timeout for 5 seconds
+                reactionTimeout = setTimeout(() => {
+                    logEvent('reaction_timeout', 'task2', {
+                        timeoutDuration: 5000
+                    });
+                    reactionArea.innerHTML = '<div class="reaction-message">Too slow! Try again.</div>';
+                    setTimeout(() => {
+                        document.getElementById('nextTask2').classList.remove('hidden');
+                    }, 1000);
+                }, 5000);
+                
+            }, delay);
+        }
+
+        function handleReactionClick() {
+            if (reactionTimeout) {
+                clearTimeout(reactionTimeout);
+            }
+            
+            const reactionTime = Date.now() - reactionStartTime;
+            
+            logEvent('reaction_click', 'task2', {
+                reactionTime: reactionTime,
+                success: true
+            });
+            
+            const reactionArea = document.getElementById('reactionArea');
+            reactionArea.innerHTML = `<div class="reaction-message">Great! Your reaction time: ${reactionTime}ms</div>`;
+            
+            setTimeout(() => {
+                document.getElementById('nextTask2').classList.remove('hidden');
+            }, 1500);
+        }
+
+        // Task 3: Click Precision Task
+        function startTask3() {
+            document.getElementById('task3').classList.remove('hidden');
+            currentTaskStartTime = Date.now();
+            logEvent('task_start', 'task3');
+        }
+
+        function startTargetsTask() {
+            const targetsArea = document.getElementById('targetsArea');
+            const startButton = document.getElementById('startTargets');
+            
+            startButton.classList.add('hidden');
+            targetsArea.innerHTML = '';
+            targetClickCount = 0;
+            
+            // Create 3 targets at random positions
+            const targets = [
+                { id: 1, x: 100, y: 50 },
+                { id: 2, x: 400, y: 200 },
+                { id: 3, x: 200, y: 300 }
+            ];
+            
+            targets.forEach(target => {
+                const targetEl = document.createElement('div');
+                targetEl.className = 'target';
+                targetEl.textContent = target.id;
+                targetEl.style.left = target.x + 'px';
+                targetEl.style.top = target.y + 'px';
+                targetEl.onclick = () => handleTargetClick(target.id, targetEl);
+                
+                targetsArea.appendChild(targetEl);
+            });
+
+            // Track all clicks in the area
+            targetsArea.addEventListener('click', (e) => {
+                logEvent('click', 'task3', {
+                    x: e.offsetX,
+                    y: e.offsetY,
+                    target: e.target.textContent || 'background'
+                });
+            });
+        }
+
+        function handleTargetClick(targetId, targetEl) {
+            const expectedTarget = targetClickCount + 1;
+            const isCorrect = targetId === expectedTarget;
+            
+            logEvent('target_click', 'task3', {
+                targetId: targetId,
+                expectedTarget: expectedTarget,
+                correct: isCorrect,
+                clickSequence: targetClickCount + 1
+            });
+            
+            if (isCorrect) {
+                targetEl.classList.add('clicked');
+                targetClickCount++;
+                
+                if (targetClickCount === 3) {
+                    setTimeout(() => {
+                        document.getElementById('nextTask3').classList.remove('hidden');
+                    }, 500);
+                }
+            } else {
+                // Flash red for incorrect click
+                targetEl.style.background = '#f44336';
+                setTimeout(() => {
+                    targetEl.style.background = '#2196F3';
+                }, 200);
+            }
+        }
+
+        // Task 4: Mouse Movement Task
+        function startTask4() {
+            document.getElementById('task4').classList.remove('hidden');
+            currentTaskStartTime = Date.now();
+            logEvent('task_start', 'task4');
+        }
+
+        function startMouseTask() {
+            const mouseArea = document.getElementById('mouseArea');
+            const startButton = document.getElementById('startMouse');
+            const timer = document.getElementById('mouseTimer');
+            
+            startButton.classList.add('hidden');
+            timer.classList.remove('hidden');
+            mouseRecording = true;
+            
+            let timeRemaining = 20;
+            
+            // Mouse movement listener
+            mouseArea.addEventListener('mousemove', (e) => {
+                if (mouseRecording) {
+                    logEvent('mousemove', 'task4', {
+                        x: e.offsetX,
+                        y: e.offsetY,
+                        clientX: e.clientX,
+                        clientY: e.clientY
+                    });
+                }
+            });
+
+            // Mouse click listeners
+            ['click', 'dblclick', 'contextmenu'].forEach(eventType => {
+                mouseArea.addEventListener(eventType, (e) => {
+                    if (mouseRecording) {
+                        logEvent(eventType, 'task4', {
+                            x: e.offsetX,
+                            y: e.offsetY,
+                            button: e.button
+                        });
+                    }
+                });
+            });
+            
+            // Timer countdown
+            mouseTimer = setInterval(() => {
+                timeRemaining--;
+                timer.textContent = `Time remaining: ${timeRemaining}s`;
+                
+                if (timeRemaining <= 0) {
+                    clearInterval(mouseTimer);
+                    mouseRecording = false;
+                    timer.textContent = 'Recording complete!';
+                    
+                    setTimeout(() => {
+                        document.getElementById('nextTask4').classList.remove('hidden');
+                    }, 1000);
+                }
+            }, 1000);
+        }
+
+        // Data export function
+        function downloadData() {
+            const csvContent = convertToCSV(allData);
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            
+            if (link.download !== undefined) {
+                const url = URL.createObjectURL(blob);
+                link.setAttribute('href', url);
+                link.setAttribute('download', `behavioral_data_${sessionId.split('-')[0]}.csv`);
+                link.style.visibility = 'hidden';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+        }
+
+        function convertToCSV(data) {
+            if (data.length === 0) return '';
+            
+            const headers = Object.keys(data[0]);
+            const csvRows = [];
+            
+            // Add header row
+            csvRows.push(headers.join(','));
+            
+            // Add data rows
+            for (const row of data) {
+                const values = headers.map(header => {
+                    const val = row[header];
+                    return typeof val === 'string' && val.includes(',') ? `"${val}"` : val;
+                });
+                csvRows.push(values.join(','));
+            }
+            
+            return csvRows.join('\n');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            logEvent('session_start', 'initialization', {
+                sessionStartTime: sessionStartTime,
+                userAgent: navigator.userAgent,
+                screenWidth: screen.width,
+                screenHeight: screen.height,
+                windowWidth: window.innerWidth,
+                windowHeight: window.innerHeight
+            });
+        });
+    </script>
+</body>
+</html>
